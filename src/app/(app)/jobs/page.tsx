@@ -1,12 +1,13 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, ChevronDown, ExternalLink, Link2, MapPin, Plus, Search, Wand2 } from "lucide-react";
+import { Bookmark, BookmarkCheck, ChevronDown, ExternalLink, Link2, MapPin, Plus, Search, Send, Wand2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useToast } from "@/components/Toast";
 import { Button, Card, Chip, Field, Input, Notice, PageHeader, ScoreRing, Select, Spinner, Textarea, buttonClass, cx } from "@/components/ui";
 import { api, sourceName, timeAgo } from "@/lib/client";
+import { HOSTED } from "@/lib/mode";
 import type { Application, Profile, RegionFilter, ScoredJob, SourceStatus } from "@/lib/types";
 
 interface SearchResult {
@@ -88,12 +89,12 @@ function AddJob({ onDone }: { onDone: (app: Application) => void }) {
   );
 }
 
-function JobCard({ job, onSave }: { job: ScoredJob; onSave: (job: ScoredJob, open: boolean) => Promise<void> }) {
+function JobCard({ job, onSave, onApply }: { job: ScoredJob; onSave: (job: ScoredJob, open: boolean) => Promise<void>; onApply: (job: ScoredJob) => Promise<void> }) {
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState<"" | "save" | "tailor">("");
-  const act = async (kind: "save" | "tailor") => {
+  const [busy, setBusy] = useState<"" | "save" | "tailor" | "apply">("");
+  const act = async (kind: "save" | "tailor" | "apply") => {
     setBusy(kind);
-    await onSave(job, kind === "tailor");
+    await (kind === "apply" ? onApply(job) : onSave(job, kind === "tailor"));
     setBusy("");
   };
   const facts = [job.location, job.salary, job.jobType, timeAgo(job.postedAt)].filter(Boolean);
@@ -132,7 +133,12 @@ function JobCard({ job, onSave }: { job: ScoredJob; onSave: (job: ScoredJob, ope
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button variant="primary" size="sm" loading={busy === "tailor"} icon={<Wand2 className="size-3.5" aria-hidden />} onClick={() => act("tailor")}>
+        {!HOSTED && (
+          <Button variant="primary" size="sm" loading={busy === "apply"} icon={<Send className="size-3.5" aria-hidden />} onClick={() => act("apply")}>
+            Apply
+          </Button>
+        )}
+        <Button variant={HOSTED ? "primary" : "secondary"} size="sm" loading={busy === "tailor"} icon={<Wand2 className="size-3.5" aria-hidden />} onClick={() => act("tailor")}>
           Tailor my application
         </Button>
         <Button
@@ -209,6 +215,32 @@ export default function JobsPage() {
       setResult((r) => r && { ...r, jobs: r.jobs.map((j) => (j.id === job.id ? { ...j, saved: true } : j)) });
       toast("Saved to your applications");
     } catch (err) {
+      toast((err as Error).message, "danger");
+    }
+  }
+
+  /**
+   * Save the job, write its cover letter, and open the posting tagged so the
+   * extension fills the form there. The user reviews it and presses submit.
+   */
+  async function apply(job: ScoredJob) {
+    const tab = window.open("about:blank", "_blank"); // opened now, before the awaits, so popup blockers allow it
+    try {
+      const { application } = await api<{ application: Application }>("/api/applications", { json: job });
+      setResult((r) => r && { ...r, jobs: r.jobs.map((j) => (j.id === job.id ? { ...j, saved: true } : j)) });
+      if (!application.coverLetter) {
+        // Still open the form without a letter; the extension fills everything else.
+        await api(`/api/applications/${application.id}/generate`, { json: { kind: "cover" } }).catch((err: Error) =>
+          toast(`No cover letter this time: ${err.message}`, "danger"),
+        );
+      }
+      const url = new URL(job.applyUrl || job.url);
+      url.hash = `jobapply=${application.id}`;
+      if (tab) tab.location.href = url.href;
+      else window.open(url.href, "_blank");
+      toast("Opened the application. The JobApply extension fills it in. Check it, then press submit yourself.");
+    } catch (err) {
+      tab?.close();
       toast((err as Error).message, "danger");
     }
   }
@@ -301,7 +333,7 @@ export default function JobsPage() {
             </Card>
           )}
           {result.jobs.map((job) => (
-            <JobCard key={job.id} job={job} onSave={save} />
+            <JobCard key={job.id} job={job} onSave={save} onApply={apply} />
           ))}
         </div>
       )}

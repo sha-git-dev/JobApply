@@ -1,11 +1,29 @@
+import { promises as fs } from "node:fs";
+import path from "node:path";
 import { NextResponse } from "next/server";
 import { AiError, aiAvailable } from "@/lib/ai/client";
 import { parseResumeWithAi } from "@/lib/ai/tasks";
 import { HttpError, route } from "@/lib/api";
 import { resumeToText } from "@/lib/resume/extract";
 import { parseResumeHeuristically } from "@/lib/resume/heuristics";
-import { getProfile, saveProfile } from "@/lib/store";
+import { HOSTED } from "@/lib/mode";
+import { DATA_DIR, getProfile, saveProfile } from "@/lib/store";
 import type { Profile } from "@/lib/types";
+
+const RESUME_FILE = path.join(DATA_DIR, "resume-file");
+
+/** The original resume file, for the extension to attach to application forms. */
+export const GET = route(async () => {
+  const { resumeFileName } = await getProfile();
+  const bytes = HOSTED ? null : await fs.readFile(RESUME_FILE).catch(() => null);
+  if (!bytes || !resumeFileName) throw new HttpError("Upload your resume on the Profile page first.", 404);
+  const type = /\.pdf$/i.test(resumeFileName)
+    ? "application/pdf"
+    : /\.docx$/i.test(resumeFileName)
+      ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      : "application/octet-stream";
+  return new Response(bytes, { headers: { "content-type": type, "x-file-name": encodeURIComponent(resumeFileName) } });
+});
 
 /** Upload a resume: extract its text, structure it, and fill in the profile. */
 export const POST = route(async (request: Request) => {
@@ -13,7 +31,13 @@ export const POST = route(async (request: Request) => {
   const file = form?.get("file");
   if (!(file instanceof File)) throw new HttpError("Attach a resume file.");
 
-  const resumeText = await resumeToText(file.name, new Uint8Array(await file.arrayBuffer()));
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const resumeText = await resumeToText(file.name, bytes);
+  // Keep the original file so the extension can attach it to application forms (local mode only).
+  if (!HOSTED) {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(RESUME_FILE, bytes);
+  }
 
   let parsed: Partial<Profile>;
   let parsedWith: "ai" | "rules" = "rules";

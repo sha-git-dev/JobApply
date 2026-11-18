@@ -141,9 +141,12 @@ LinkedIn and Indeed have no public job-search API, so they are not connected; us
 
 1. Open `chrome://extensions` in Chrome, Edge, or Brave and turn on **Developer mode**.
 2. Click **Load unpacked** and choose this project's `extension` folder.
-3. On an application form, click the JobApply icon, pick the job, and press **Fill this page**.
+3. On **Find jobs**, press **Apply** on a job. JobApply saves the job, writes a cover letter, and opens the posting. The extension then fills the form by itself: your details, the cover letter, your resume file, and AI answers to open questions such as "Why do you want to work here?". If the posting has an "Apply" button that opens the form, press it and the form fills in too.
+4. Check the fields outlined in green and **press submit yourself**. JobApply never submits for you.
 
-It fills empty text fields it recognises (name, contact details, links, current role, cover letter and so on) and outlines them in green. It skips passwords, file uploads, checkboxes, and anything it isn't sure about, and it never overwrites what's already typed. JobApply has to be running, because the extension reads your profile from it.
+On any other application form you can still click the JobApply icon, pick the job, and press **Fill this page**.
+
+It never overwrites what's already typed, and skips passwords, checkboxes, and anything it isn't sure about. Answering open questions needs an AI model (Settings). If no model is set up, or it isn't running, those questions are left for you. If you uploaded your resume before this feature existed, upload it again so there's a file to attach. JobApply has to be running, because the extension reads your profile from it. The extension only works on the local app, not the online one.
 
 To see it work without a real application, open <http://localhost:3000/autofill-test.html>.
 
