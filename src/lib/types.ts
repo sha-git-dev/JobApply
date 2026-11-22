@@ -137,6 +137,33 @@ export interface Application {
   coverLetterSource: "" | "ai" | "template";
   tailoredResume: TailoredResume | null;
   answers: SavedAnswer[];
+  /** The latest unattended run of this application by the extension, if any. */
+  run?: Run;
+}
+
+/** queued → running → one of the results. "ready" means it got to submit with every required field filled. */
+export const RUN_RESULTS = ["ready", "needs-you", "failed"] as const;
+export type RunState = "queued" | "running" | (typeof RUN_RESULTS)[number];
+
+export interface Run {
+  state: RunState;
+  reason: string;
+  ats: string;
+  at: string;
+}
+
+/** One line of data/runs.jsonl: what happened to one application on one try. */
+export interface RunLogEntry {
+  at: string;
+  appId: string;
+  title: string;
+  company: string;
+  url: string;
+  ats: string;
+  state: RunState;
+  reason: string;
+  /** File name under data/shots, or "". */
+  shot: string;
 }
 
 export interface WatchlistEntry {

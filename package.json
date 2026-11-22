@@ -9,7 +9,7 @@
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "tsx --test tests/accounts.test.ts"
+    "test": "tsx --test tests/accounts.test.ts tests/runs.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

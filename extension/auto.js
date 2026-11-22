@@ -1,7 +1,8 @@
 /**
  * Runs on every page but does nothing unless this tab was opened with
- * JobApply's Apply button (the link carries #jobapply=<id>). Then it fills the
- * form, attaches the resume, asks the AI for open questions, and shows a note.
+ * JobApply's Apply button (the link carries #jobapply=<id>) or by an unattended
+ * run. Then it fills the form, attaches the resume, asks the AI for open
+ * questions, and shows a note. In a run it then reports how far it got.
  * It never presses submit.
  */
 (async () => {
@@ -23,6 +24,12 @@
   }
   if (!job || job.error) {
     if (job?.error) console.warn("JobApply:", job.error);
+    return;
+  }
+  // An unattended run starts on the posting; some systems keep the form on another page.
+  const formUrl = job.run && window.__jobApplyAts.open();
+  if (formUrl) {
+    location.href = formUrl;
     return;
   }
 
@@ -62,5 +69,9 @@
     if (result.questions.some((q) => job.answers.some((a) => a.question === q))) continue; // fill the new answers now
     show();
     await sleep(2000);
+  }
+  if (job.run) {
+    const result = window.__jobApplyAts.check();
+    if (result) await ask({ type: "report", ...result });
   }
 })();

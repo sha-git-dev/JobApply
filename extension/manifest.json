@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "JobApply Autofill",
-  "version": "1.1.0",
-  "description": "Fills job application forms from your local JobApply profile, including your resume and open questions. You review and submit.",
+  "version": "1.2.0",
+  "description": "Fills job application forms from your local JobApply profile, including your resume and open questions, and can test-run queued applications unattended. You review and submit.",
   "action": {
     "default_title": "JobApply Autofill",
     "default_popup": "popup.html"
@@ -10,11 +10,11 @@
   "permissions": [
     "activeTab",
     "scripting",
-    "storage"
+    "storage",
+    "alarms"
   ],
   "host_permissions": [
-    "http://localhost/*",
-    "http://127.0.0.1/*"
+    "<all_urls>"
   ],
   "background": {
     "service_worker": "background.js"
@@ -27,6 +27,7 @@
       ],
       "js": [
         "fill.js",
+        "ats.js",
         "auto.js"
       ],
       "all_frames": true,

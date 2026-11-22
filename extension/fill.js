@@ -56,6 +56,7 @@
     if (withIds) parts.push(el.name, el.id);
     return parts.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
   }
+  window.__jobApplyLabel = labelFor; // ats.js names the fields it finds empty
 
   function keyFor(el) {
     const auto = (el.getAttribute("autocomplete") || "").toLowerCase().split(/\s+/).pop();

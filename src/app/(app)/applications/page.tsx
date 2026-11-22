@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useToast } from "@/components/Toast";
 import { Card, Notice, PageHeader, Spinner, buttonClass, cx, scoreTone } from "@/components/ui";
 import { api, timeAgo, useData } from "@/lib/client";
+import { HOSTED } from "@/lib/mode";
 import { STATUSES, type Application, type ApplicationStatus } from "@/lib/types";
+import { TestRuns } from "./TestRuns";
 
 const COLUMNS: Record<ApplicationStatus, { label: string; empty: string }> = {
   saved: { label: "Saved", empty: "Jobs you're considering" },
@@ -15,7 +17,7 @@ const COLUMNS: Record<ApplicationStatus, { label: string; empty: string }> = {
 };
 
 export default function ApplicationsPage() {
-  const { data, error, loading, setData } = useData<Application[]>("/api/applications");
+  const { data, error, loading, setData, reload } = useData<Application[]>("/api/applications");
   const toast = useToast();
 
   if (loading) return <Spinner />;
@@ -99,6 +101,8 @@ export default function ApplicationsPage() {
           </div>
         </div>
       )}
+      {/* Runs drive the browser extension, which only works against the local app. */}
+      {!HOSTED && data.length > 0 && <TestRuns apps={data} onQueued={reload} />}
     </>
   );
 }

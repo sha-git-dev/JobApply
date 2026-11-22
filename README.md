@@ -150,6 +150,10 @@ It never overwrites what's already typed, and skips passwords, checkboxes, and a
 
 To see it work without a real application, open <http://localhost:3000/autofill-test.html>.
 
+### Test runs (unattended, no submit)
+
+On **Applications → Test runs**, press **Dry-run saved jobs**. While Chrome is open with the extension, it opens one queued job a minute, fills it, and stops before submit. Each result shows up there: *Ready to submit*, *Needs you* (a CAPTCHA, a bot check, or required fields it couldn't fill, named), or *Failed*, with a screenshot. Greenhouse, Lever and Ashby forms are supported; any other site times out after five minutes and is logged as unsupported. The log is `data/runs.jsonl`, screenshots are in `data/shots`. The extension needs access to all sites to take those screenshots.
+
 ## Privacy
 
 On your own computer:
