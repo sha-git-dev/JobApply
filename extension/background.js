@@ -13,6 +13,7 @@ const site = (host) => host.split(".").slice(-2).join(".");
 function toBase64(buffer) {
   let s = "";
   const bytes = new Uint8Array(buffer);
+  // Process in 32 KiB chunks to avoid call-stack argument limits when spreading.
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
