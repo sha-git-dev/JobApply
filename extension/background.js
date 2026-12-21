@@ -99,6 +99,7 @@ async function finish(run, result) {
   try {
     await post(`/api/runs/${run.id}`, { ...result, shot });
   } finally {
+    // Always close the run tab after reporting, even if posting the result fails.
     chrome.tabs.remove(run.tabId).catch(() => {});
   }
 }
