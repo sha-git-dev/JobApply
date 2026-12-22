@@ -21,6 +21,10 @@ const ENTITIES: Record<string, string> = {
   pound: "£",
 };
 
+/**
+ * Decodes common named HTML entities and numeric (decimal/hex) character
+ * references, leaving unrecognized or out-of-range references unchanged.
+ */
 export function decodeEntities(input: string): string {
   return input.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
     if (code[0] === "#") {
