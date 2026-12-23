@@ -26,6 +26,7 @@ async function pending(tabId, top) {
   return entry;
 }
 
+// Fetch autofill profile fields, the matching application, and optional resume PDF for a tab.
 async function job({ id, run }) {
   const root = await base();
   const res = await fetch(`${root}/api/autofill`);
