@@ -17,6 +17,7 @@
   ];
   const driver = DRIVERS.find((d) => d.match.test(host) && (!d.only || d.only.test(path)));
 
+  // True when the element has a non-zero layout box and isn't CSS-hidden.
   const visible = (el) => {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden";
