@@ -23,7 +23,7 @@ The core features work with no AI keys. Run it privately on your own computer, o
 
 The installed version requires an internet connection and receives the latest version when reopened or reloaded. Use the browser where you already keep your JobApply information; if your device gives the installed app separate storage, move your information with Settings → Your data → backup and restore. Each person keeps their own information. Installation adds no charge.
 
-To run the source on your own computer, you need [Node.js](https://nodejs.org) 22 or newer (the "LTS" download is fine).
+To run the source on your own computer, you need [Node.js](https://nodejs.org) 22 or newer (the "LTS" download is fine). To check the version you have, run `node --version` in a terminal.
 
 **The easy way**
 
